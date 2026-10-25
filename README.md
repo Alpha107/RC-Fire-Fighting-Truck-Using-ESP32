@@ -1,72 +1,59 @@
-# RC Fire Fighting Truck Using ESP32
+<h1 align="center">🚒 RC Fire-Fighting Truck · ESP32</h1>
 
-An autonomous and remote-controlled robot designed to detect fires and extinguish them using sensors and a water pump. This project demonstrates robotics, sensor integration, and actuator control.
+<p align="center">A 4WD robot that finds a flame, aims a servo-mounted nozzle and pumps water on it.</p>
 
----
+<p align="center">
+  <img src="https://img.shields.io/badge/ESP32-robotics-orange" alt="ESP32">
+  <img src="https://img.shields.io/badge/drive-4WD%20L298N-blue" alt="4WD">
+  <img src="https://img.shields.io/badge/status-docs%20only-lightgrey" alt="Status">
+</p>
 
-## Introduction
-The RC Fire Fighting Truck is a robotic vehicle that navigates its environment, detects fires using flame sensors, and extinguishes them with a water pump. Ultrasonic and IR sensors help the robot avoid obstacles while moving. The ESP32 microcontroller processes all sensor inputs and controls motors, servo mechanisms, LEDs, and the water pump.
+> **Status:** design write-up only. Firmware, diagrams and photos aren't in this repo yet
+> ([details](#status--known-issues)).
 
-This project combines autonomous navigation, sensor-based decision making, and actuator control. Firefighting robots are practical in hazardous scenarios where human intervention is risky, such as industrial fires or disaster zones.
+## Overview
 
----
+- **Finds fire** with IR flame sensors and steers towards it.
+- **Avoids obstacles** with ultrasonic and IR sensors on the way.
+- **Extinguishes** with a DC pump, aimed by a servo.
+- **Two modes:** manual remote control or autonomous.
 
-## Components Used
+## How it works
 
-| Component | Description | Purpose |
-|-----------|------------|--------|
-| ESP32 | Microcontroller with Wi-Fi & Bluetooth | Central controller |
-| Ultrasonic Sensors | Distance measurement sensors | Obstacle detection |
-| Flame Sensors | Infrared sensors | Detect fire presence |
-| IR Sensors | Detect obstacles or aid navigation | Assist navigation |
-| Jumper Wires | Electrical connections | Circuit wiring |
-| LEDs | Indicator lights | Status indication |
-| Resistors | Current limiting | Protect LEDs and circuits |
-| Servo Motors | Micro servo motors | Control water pump direction |
-| Water Pump | DC submersible pump | Extinguish fire |
-| 4-Wheel Chassis | Robot frame | Base structure |
-| BO Motors (4) | DC geared motors | Drive the vehicle |
-| Motor Driver | L298N Dual H-Bridge | Motor control |
+```mermaid
+flowchart LR
+    F["Flame sensors"] --> E["ESP32"]
+    U["Ultrasonic + IR<br/>obstacles"] --> E
+    E --> M["L298N → 4 BO motors<br/>drive"]
+    E --> S["Servo<br/>aim nozzle"]
+    E --> P["Pump<br/>spray"]
+```
 
----
+## Hardware
 
-## System Diagrams
+| Part | Role |
+|---|---|
+| ESP32 | Controller |
+| IR flame sensors | Fire detection |
+| HC-SR04 + IR sensors | Obstacles and navigation |
+| L298N + 4 × BO motors, 4WD chassis | Drive |
+| Micro servo + DC submersible pump | Aim and spray |
+| LEDs, resistors | Status |
 
-### Block Diagram
-![Block Diagram](images/block_diagram.png)  
-*Flame and ultrasonic sensors detect fire and obstacles. ESP32 processes data and controls motors, servo, water pump, and LEDs.*
+## Status & known issues
 
-### Circuit Diagram
-![Circuit Diagram](images/circuit_diagram.png)  
-*Sensors are connected to ESP32 digital pins. Motors are controlled via L298N driver. Servo motors and water pump operate through PWM and relay circuits. LEDs indicate status.*
+**What's missing from the repo:** source code, diagrams and photos (linked before but never uploaded).
 
----
+**Problems found while building**
+- Sunlight and room lights triggered the IR flame sensors (false positives).
+- The pump needed a stable supply and overheated on long runs.
+- Servo jitter made aiming imprecise.
+- Driving and aiming the nozzle at the same time was hard to coordinate.
+- The motors, pump and servo competed for one battery.
 
-## Problems Faced
-- Flame sensors triggered false positives from ambient light  
-- Water pump required stable voltage and overheated on long runs  
-- Coordinating navigation while aiming the pump  
-- Managing power for multiple motors and sensors  
-- Servo motor jitter affecting pump aiming  
+## Roadmap
 
----
-
-## Future Improvements
-- Implement PID-based navigation for smoother movement  
-- Add camera module for visual fire detection  
-- Integrate Wi-Fi mobile app control for remote firefighting  
-- Upgrade water pump for higher efficiency  
-- Autonomous route planning  
-- Battery monitoring and fail-safe mechanisms  
-
----
-
-## Conclusion
-The RC Fire Fighting Truck using ESP32 successfully demonstrates autonomous navigation, fire detection, and firefighting capability. The project strengthened skills in sensor integration, actuator control, and real-time decision-making. Despite challenges with power management and sensor sensitivity, the robot effectively detected and extinguished fires, providing a foundation for practical firefighting robotics.
-
----
-
-## Images
-*(Replace the placeholders with your actual images)*  
-![Fire Truck Front](images/fire_truck_front.png)  
-![Fire Truck Top](images/fire_truck_top.png)
+- [ ] Upload firmware, diagrams and photos
+- [ ] Separate pump/servo supply from logic
+- [ ] Camera-based flame detection; Wi-Fi app control
+- [ ] PID steering and battery monitoring with fail-safe stop
